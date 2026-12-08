@@ -400,6 +400,9 @@
     pushUp:     { name: "Push-Up", cat: "Strength",
       cue: "Hands under shoulders, lower your chest, press up. Hands on a counter makes it easier.",
       full: "Hands under your shoulders, body in a straight line from head to heels. Lower your chest toward the floor, then press back up. If the floor version is too hard, put your hands on a sturdy counter or the edge of a couch (an incline) and work the incline lower over the weeks. This is the strength behind a surf pop-up." },
+    inclinePush: { name: "Incline Push-Up", cat: "Strength",
+      cue: "Hands on a counter or sturdy couch edge, body in one line, lower chest to the edge, press up.",
+      full: "Place your hands on a sturdy kitchen counter or the edge of a couch, a little wider than your shoulders, and step your feet back until your body is one straight line from head to heels. Lower your chest toward the edge, then press back up. The higher the surface, the easier it is; when 2 sets feel smooth, use a lower surface (like a stair or low table). It builds the same pushing strength as a floor push-up, so you can finish every set with good form instead of failing on your knees." },
     deadBug:    { name: "Dead Bug", cat: "Strength",
       cue: "On your back, lower opposite arm and leg slowly without arching your back.",
       full: "Lie on your back with arms pointing at the ceiling and knees bent at 90 degrees over your hips. Keep your lower back gently pressed into the floor as you slowly lower one arm overhead and the opposite leg toward the floor, then return and switch sides. Move slowly. It builds the same deep core control as a plank, without the holding." },
@@ -568,8 +571,56 @@
   function mvdFrom(str) {
     return str.replace(/^(\d+)(\s*(?:rounds?)?\s*x)/i, (m, n, rest) => (parseInt(n, 10) > 2 ? "2" : n) + rest);
   }
+  // ---------- Phase 4 Lite (from Week 15 Day C onward) ----------
+  // Rebuilt in December after the original Phase 4 proved too long (about 40 min) and too
+  // heavy (failed sets, skipped sessions). Lite sessions are about 25 minutes: 5 exercises,
+  // 2 sets each. The MVD is 3 exercises (about 10 minutes) and always keeps a surf skill.
+  // Bands are HELD, not progressed: no "go up" suggestions, and drop a size if you fail a set.
+  // Dead bug and single-leg bridge are gone. Pushups become incline pushups.
+  // Index 0 below = week 15.
+  const LITE_BAND = "Hold your current band. Drop one size if you fail a set. No need to stack up.";
+  const LITE_FOCUS = [
+    "About 25 minutes. Two sets, stop each set with 1-2 reps left in the tank. Hold your bands.",
+    "About 25 minutes. Same bands as last week. Smooth reps beat heavy reps.",
+    "Light week. Keep it easy, keep the surf skills crisp, keep the habit.",
+    "Same load, slightly more reps. If anything feels cooked, drop a band size.",
+    "Pop-ups and stance work get a little longer. Everything else stays easy.",
+    "Surf rehearsal: smooth, fast pop-ups and a steady stance. Finish strong."
+  ];
+  const LITE = {
+    popUp:          ["2 x 8","2 x 6","2 x 8","2 x 8","2 x 10","2 x 10"],
+    tempoSquat:     ["2 x 10","2 x 8","2 x 10","2 x 10","2 x 12","2 x 12"],
+    rdl:            ["2 x 10","2 x 8","2 x 10","2 x 10","2 x 12","2 x 12"],
+    bentRow:        ["2 x 12","2 x 10","2 x 12","2 x 12","2 x 15","2 x 15"],
+    hipFlexor:      ["2 x 30 sec/side","2 x 30 sec/side","2 x 30 sec/side","2 x 30 sec/side","2 x 30 sec/side","2 x 30 sec/side"],
+    pulldown:       ["2 x 15","2 x 12","2 x 15","2 x 15","2 x 15","2 x 20"],
+    proneSwim:      ["2 x 25 sec","2 x 20 sec","2 x 25 sec","2 x 30 sec","2 x 30 sec","2 x 30 sec"],
+    inclinePush:    ["2 x 8","2 x 6","2 x 8","2 x 10","2 x 10","2 x 12"],
+    pallof:         ["2 x 10/side","2 x 8/side","2 x 10/side","2 x 10/side","2 x 12/side","2 x 12/side"],
+    thoracic:       ["10/side","10/side","10/side","10/side","10/side","10/side"],
+    stanceHold:     ["2 x 25 sec","2 x 20 sec","2 x 25 sec","2 x 30 sec","2 x 35 sec","2 x 40 sec"],
+    lunge:          ["2 x 10/side","2 x 8/side","2 x 10/side","2 x 10/side","2 x 12/side","2 x 12/side"],
+    balance:        ["2 x 30 sec/side","2 x 30 sec/side","2 x 30 sec/side","2 x 30 sec/side","2 x 30 sec/side","2 x 30 sec/side"],
+    paddleIntervals:["4 rounds x 30 sec on","3 rounds x 30 sec on","4 rounds x 30 sec on","5 rounds x 30 sec on","5 rounds x 30 sec on","6 rounds x 30 sec on"],
+    mobFlow:        ["1 round each","1 round each","1 round each","1 round each","1 round each","1 round each"]
+  };
+  // [exercise, part of the minimum-viable-day?]  (3 per day in the MVD, about 10 minutes)
+  const LITE_DAYS = {
+    A: { title: "Pop-Ups + Legs + Pull (Lite)",       keys: [["popUp",1],["tempoSquat",1],["rdl",0],["bentRow",1],["hipFlexor",0]] },
+    B: { title: "Paddle + Push + Rotation (Lite)",    keys: [["proneSwim",1],["pulldown",1],["inclinePush",1],["pallof",0],["thoracic",0]] },
+    C: { title: "Stance + Single-Leg + Flow (Lite)",  keys: [["stanceHold",1],["lunge",1],["balance",1],["paddleIntervals",0],["mobFlow",0]] }
+  };
+
   [13,14,15,16,17,18,19,20].forEach((week, w) => {
     ["A","B","C"].forEach(letter => {
+      if (week > 15 || (week === 15 && letter === "C")) {
+        const lw = week - 15, d = LITE_DAYS[letter];
+        SESSIONS.push({
+          week, letter, title: d.title, band: LITE_BAND, focus: LITE_FOCUS[lw], program: 2, hold: true,
+          list: d.keys.map(([key, isMvd]) => ex(key, LITE[key][lw], !!isMvd, LITE[key][lw]))
+        });
+        return;
+      }
       const d = P2_DAYS[letter];
       SESSIONS.push({
         week, letter, title: d.title, band: P2_BAND, focus: P2_FOCUS[w], program: 2,
@@ -653,7 +704,7 @@
     return { currentBand: lastThree[2], nextBand };
   }
 
-  function lastBandHtml(key) {
+  function lastBandHtml(key, hold) {
     const last = lastBandUsed(key);
     if (!last) {
       const start = EX[key] && EX[key].start;
@@ -663,7 +714,7 @@
     }
     const s = SESSIONS[last.entry.sessionIndex];
     const dateStr = new Date(last.entry.date).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-    const suggestion = bandProgressionSuggestion(key);
+    const suggestion = hold ? null : bandProgressionSuggestion(key);
     const suggestHtml = suggestion
       ? ` <span class="band-suggest">— 3 sessions on ${bandLabel(suggestion.currentBand)}, try ${bandLabel(suggestion.nextBand)} next</span>`
       : "";
@@ -913,7 +964,7 @@
                 <div class="band-row">
                   <div class="band-label">Band used — tap to stack:</div>
                   ${bandChipsHtml("session", item.key, bandDraft[item.key] || "")}
-                  ${lastBandHtml(item.key)}
+                  ${lastBandHtml(item.key, s.hold)}
                 </div>
               ` : ""}
             </div>
